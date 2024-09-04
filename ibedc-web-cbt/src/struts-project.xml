@@ -1,0 +1,31 @@
+<!DOCTYPE struts PUBLIC
+    "-//Apache Software Foundation//DTD Struts Configuration 2.0//EN"
+    "http://struts.apache.org/dtds/struts-2.0.dtd">
+<struts>	
+
+    	
+	<package name="download" namespace="/download" extends="default">
+	    					
+		<action name="imageDisplay" class="imageDisplayAction">
+			<result name="success" type="stream">
+				<param name="contentType">contentType</param> 
+				<param name="inputName">inputStream</param> 
+				<param name="contentDisposition">contentDisposition</param> 
+				<param name="bufferSize">1024</param>
+			</result> 
+		</action>
+		
+	</package>
+	
+	<package name="agent/ajax" namespace="/agent/ajax" extends="default">
+	    
+		<action name="nextq" class="cbtAction">
+			<result name="input">/WEB-INF/jsp/agent/ajax/question.jsp</result>
+			<result name="success">/WEB-INF/jsp/agent/ajax/question.jsp</result>
+			<result name="error">/common/msgPage.jsp</result>
+			<result name="finished">/WEB-INF/jsp/index.jsp</result>
+	    </action>
+    	    	    	    
+    </package>
+
+</struts>

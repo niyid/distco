@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:aop="http://www.springframework.org/schema/aop" xmlns:tx="http://www.springframework.org/schema/tx"
+	xmlns:util="http://www.springframework.org/schema/util"
+	xsi:schemaLocation="
+    http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+    http://www.springframework.org/schema/tx http://www.springframework.org/schema/tx/spring-tx.xsd
+    http://www.springframework.org/schema/aop http://www.springframework.org/schema/aop/spring-aop.xsd
+    http://www.springframework.org/schema/util http://www.springframework.org/schema/util/spring-util.xsd">
+
+	<bean id="agentAction" class="com.vasworks.ibedc.struts.AgentAction">
+		<property name="agentService" ref="agentService" />
+	</bean>
+	
+	<bean id="countryStateSelectionAction" scope="prototype" class="com.vasworks.ibedc.struts.json.CountryStateSelectionAction" parent="agentAction" />
+	
+	<bean id="occupationSelectionAction" scope="prototype" class="com.vasworks.ibedc.struts.json.OccupationSelectionAction" parent="agentAction" />
+	
+	<bean id="personSelectionAction" scope="prototype" class="com.vasworks.ibedc.struts.json.PersonSelectionAction" parent="agentAction" />
+		
+	<bean id="employerSelectionAction" scope="prototype" class="com.vasworks.ibedc.struts.json.EmployerSelectionAction" parent="agentAction" />
+		
+	<bean id="nationalitySelectionAction" scope="prototype" class="com.vasworks.ibedc.struts.json.NationalitySelectionAction" parent="agentAction" />
+	
+	<bean id="streetMappingAction" scope="prototype" class="com.vasworks.ibedc.struts.json.StreetMappingAction" parent="agentAction" />
+			
+	<bean id="addressSelectionAction" scope="prototype" class="com.vasworks.ibedc.struts.json.AddressSelectionAction" parent="agentAction" />
+						
+	<bean id="loginRedirectAction" scope="prototype" class="com.vasworks.ibedc.struts.DashboardAction" parent="agentAction" />
+	
+	<bean id="imageDisplayAction" scope="prototype" class="com.vasworks.ibedc.struts.agent.ImageDisplayAction" parent="agentAction" />
+		
+	<bean id="streetSelectionAction" scope="prototype" class="com.vasworks.ibedc.struts.agent.StreetSelectionAction" parent="agentAction" />
+	
+	<bean id="addressSurveyAction" scope="prototype" class="com.vasworks.ibedc.struts.agent.AddressSurveyAction" parent="agentAction" />
+	
+	<bean id="polygonSurveyAction" scope="prototype" class="com.vasworks.ibedc.struts.agent.PolygonSurveyAction" parent="agentAction" />
+		
+	<bean id="customerSurveyAction" scope="prototype" class="com.vasworks.ibedc.struts.agent.CustomerSurveyAction" parent="agentAction" />
+	
+	<bean id="districtSelectionAction" scope="prototype" class="com.vasworks.ibedc.struts.agent.DistrictSelectionAction" parent="agentAction" />
+	
+	<bean id="electricPoleAction" scope="prototype" class="com.vasworks.ibedc.struts.agent.ElectricPoleAction" parent="agentAction" />
+	
+	<bean id="electricTransformerAction" scope="prototype" class="com.vasworks.ibedc.struts.agent.ElectricTransformerAction" parent="agentAction" />
+											
+</beans>

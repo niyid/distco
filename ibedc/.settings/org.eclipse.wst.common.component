@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?><project-modules id="moduleCoreId" project-version="1.5.0">
+    <wb-module deploy-name="ibedc">
+        <wb-resource deploy-path="/" source-path="/EarContent" tag="defaultRootSource"/>
+        <dependent-module archiveName="vasworks-common.jar" deploy-path="/lib" handle="module:/resource/vasworks-common/vasworks-common">
+            <dependency-type>uses</dependency-type>
+        </dependent-module>
+        <dependent-module archiveName="vasworks-spring-util.jar" deploy-path="/lib" handle="module:/resource/vasworks-spring-util/vasworks-spring-util">
+            <dependency-type>uses</dependency-type>
+        </dependent-module>
+        <dependent-module archiveName="ibedc-common.jar" deploy-path="/lib" handle="module:/resource/ibedc-common/ibedc-common">
+            <dependency-type>uses</dependency-type>
+        </dependent-module>
+        <dependent-module archiveName="ibedcw.war" deploy-path="/" handle="module:/resource/ibedc-web-mobile/ibedc-web-mobile">
+            <dependent-object/>
+            <dependency-type>uses</dependency-type>
+        </dependent-module>
+        <dependent-module archiveName="ibedc-domain.jar" deploy-path="/lib" handle="module:/resource/ibedc-domain/ibedc-domain">
+            <dependency-type>uses</dependency-type>
+        </dependent-module>
+        <dependent-module archiveName="ibedc-admin.war" deploy-path="/" handle="module:/resource/ibedc-web-admin/ibedc-web-admin">
+            <dependent-object/>
+            <dependency-type>uses</dependency-type>
+        </dependent-module>
+        <dependent-module archiveName="ibedc-cbt.war" deploy-path="/" handle="module:/resource/ibedc-web-cbt/ibedc-web-cbt">
+            <dependent-object/>
+            <dependency-type>uses</dependency-type>
+        </dependent-module>
+    </wb-module>
+</project-modules>

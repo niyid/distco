@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:id="@+id/finish_layout" android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+        <TextView android:id="@+id/finish_msg_text" android:layout_width="fill_parent" android:layout_height="50dp" />
+        
+ 	<LinearLayout
+    android:id="@+id/photoCapture"
+    android:layout_width="fill_parent"
+    android:layout_height="wrap_content"
+    android:background="#0099cc"
+    android:orientation="horizontal">
+    
+ 	    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="#0099cc"
+        android:orientation="vertical"
+        android:layout_marginRight="15dp">
+	        <TextView
+	            android:id="@+id/streetBeginText"
+	            android:text="@string/street_begin" 
+	            android:layout_width="wrap_content"
+	            android:layout_height="wrap_content"
+	        />
+	        <ImageView
+	             android:id="@+id/streetBegin"
+	             android:layout_width="wrap_content"
+	             android:layout_height="wrap_content"
+	             android:onClick="dispatchTakePictureIntent"
+	             android:src="@drawable/snapshot"
+	             android:contentDescription="@string/content_description"
+	         />
+        </LinearLayout>
+
+        <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="#0099cc"
+        android:orientation="vertical"
+        android:layout_marginRight="15dp">
+	        <TextView
+	            android:id="@+id/firstTransformerText"
+	            android:text="@string/first_transformer" 
+	            android:layout_width="wrap_content"
+	            android:layout_height="wrap_content"
+	        />
+	        <ImageView
+	             android:id="@+id/firstTransformer"
+	             android:layout_width="wrap_content"
+	             android:layout_height="wrap_content"
+	             android:onClick="dispatchTakePictureIntent"
+	             android:src="@drawable/snapshot"
+	             android:contentDescription="@string/content_description"
+	         />
+        </LinearLayout>
+
+        <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="#0099cc"
+        android:orientation="vertical"
+        android:layout_marginRight="15dp">
+	        <TextView
+	            android:id="@+id/firstPoleText"
+	            android:text="@string/first_pole" 
+	            android:layout_width="wrap_content"
+	            android:layout_height="wrap_content"
+	        />
+	        <ImageView
+	             android:id="@+id/firstPole"
+	             android:layout_width="wrap_content"
+	             android:layout_height="wrap_content"
+	             android:onClick="dispatchTakePictureIntent"
+	             android:src="@drawable/snapshot"
+	             android:contentDescription="@string/content_description"
+	         />
+        </LinearLayout>
+
+        <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="#0099cc"
+        android:orientation="vertical"
+        android:layout_marginRight="15dp">
+	        <TextView
+	            android:id="@+id/lastTransformerText"
+	            android:text="@string/last_transformer" 
+	            android:layout_width="wrap_content"
+	            android:layout_height="wrap_content"
+	        />
+	        <ImageView
+	             android:id="@+id/lastTransformer"
+	             android:layout_width="wrap_content"
+	             android:layout_height="wrap_content"
+	             android:onClick="dispatchTakePictureIntent"
+	             android:src="@drawable/snapshot"
+	             android:contentDescription="@string/content_description"
+	         />
+        </LinearLayout>
+
+        <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="#0099cc"
+        android:orientation="vertical"
+        android:layout_marginRight="15dp">
+	        <TextView
+	            android:id="@+id/lastPoleText"
+	            android:text="@string/last_pole" 
+	            android:layout_width="wrap_content"
+	            android:layout_height="wrap_content"
+	        />
+	        <ImageView
+	             android:id="@+id/lastPole"
+	             android:layout_width="wrap_content"
+	             android:layout_height="wrap_content"
+	             android:onClick="dispatchTakePictureIntent"
+	             android:src="@drawable/snapshot"
+	             android:contentDescription="@string/content_description"
+	         />
+        </LinearLayout>
+                
+        <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="#0099cc"
+        android:orientation="vertical"
+        android:layout_marginRight="15dp">
+	        <TextView
+	            android:id="@+id/streetEndText"
+	            android:text="@string/street_end" 
+	            android:layout_width="wrap_content"
+	            android:layout_height="wrap_content"
+	        />
+	        <ImageView
+	             android:id="@+id/streetEnd"
+	             android:layout_width="wrap_content"
+	             android:layout_height="wrap_content"
+	             android:onClick="dispatchTakePictureIntent"
+	             android:src="@drawable/snapshot"
+	             android:contentDescription="@string/content_description"
+	         />
+        </LinearLayout>
+    </LinearLayout>
+    
+    <LinearLayout
+        android:id="@+id/artifactIds"
+        android:layout_width="fill_parent"
+        android:layout_height="wrap_content"
+        android:background="#0099cc"
+        android:orientation="vertical">
+           
+        <EditText
+	        android:id="@+id/firstTransformerId"
+	        android:layout_width="fill_parent"
+	        android:layout_height="wrap_content"
+	        android:hint="@string/first_transformer_text" />
+           
+        <EditText
+	        android:id="@+id/firstPoleId"
+	        android:layout_width="fill_parent"
+	        android:layout_height="wrap_content"
+	        android:hint="@string/first_pole_text" />
+           
+        <EditText
+	        android:id="@+id/lastTransformerId"
+	        android:layout_width="fill_parent"
+	        android:layout_height="wrap_content"
+	        android:hint="@string/last_transformer_text" />
+           
+        <EditText
+	        android:id="@+id/lastPoleId"
+	        android:layout_width="fill_parent"
+	        android:layout_height="wrap_content"
+	        android:hint="@string/last_pole_text" />
+            
+        <EditText
+        	android:id="@+id/editTextRangeMax"
+        	android:layout_width="fill_parent"
+        	android:layout_height="wrap_content"
+        	android:hint="@string/max_street_number" />
+        
+    </LinearLayout>
+</LinearLayout>

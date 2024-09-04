@@ -1,0 +1,314 @@
+<!DOCTYPE struts PUBLIC
+    "-//Apache Software Foundation//DTD Struts Configuration 2.0//EN"
+    "http://struts.apache.org/dtds/struts-2.0.dtd">
+<struts>	
+
+    	
+	<package name="download" namespace="/download" extends="default">
+	    					
+		<action name="imageDisplay" class="imageDisplayAction">
+			<result name="success" type="stream">
+				<param name="contentType">contentType</param> 
+				<param name="inputName">inputStream</param> 
+				<param name="contentDisposition">contentDisposition</param> 
+				<param name="bufferSize">1024</param>
+			</result> 
+		</action>	
+					    					
+		<action name="fileDownload" class="fileDownloadAction">
+			<result name="success" type="stream">
+				<param name="contentType">contentType</param> 
+				<param name="inputName">inputStream</param> 
+				<param name="contentDisposition">contentDisposition</param> 
+				<param name="bufferSize">1024</param>
+			</result> 
+		</action>	
+		
+	</package>
+	
+	<package name="agent" namespace="/agent" extends="default">
+	    
+	   	<action name="cbtRecordHome" class="dialogHomeAction">
+			<result name="input">/WEB-INF/jsp/agent/cbtRecordHome.jsp</result>
+			<result name="success">/WEB-INF/jsp/agent/cbtRecordHome.jsp</result>
+			<result name="error">/WEB-INF/jsp/agent/cbtRecordHome.jsp</result>
+	    </action>	
+	    	    
+	    <action name="streetSurvey" class="dialogHomeAction">
+			<result name="input">/WEB-INF/jsp/agent/streetSurvey.jsp</result>
+			<result name="success">/WEB-INF/jsp/agent/streetSurvey.jsp</result>
+			<result name="error">/WEB-INF/jsp/agent/streetSurvey.jsp</result>
+	    </action>	 	   	    
+	    <action name="schedule" class="dialogHomeAction">
+			<result name="input">/WEB-INF/jsp/agent/schedule.jsp</result>
+			<result name="success">/WEB-INF/jsp/agent/schedule.jsp</result>
+			<result name="error">/WEB-INF/jsp/agent/schedule.jsp</result>
+	    </action>
+	   	<action name="scheduleRecordHome" class="dialogHomeAction">
+			<result name="input">/WEB-INF/jsp/agent/scheduleRecordHome.jsp</result>
+			<result name="success">/WEB-INF/jsp/agent/scheduleRecordHome.jsp</result>
+			<result name="error">/WEB-INF/jsp/agent/scheduleRecordHome.jsp</result>
+	    </action>	 	   	    
+	   	<action name="scheduleStatusChartHome" class="dialogHomeAction">
+			<result name="input">/WEB-INF/jsp/agent/scheduleStatusChartHome.jsp</result>
+			<result name="success">/WEB-INF/jsp/agent/scheduleStatusChartHome.jsp</result>
+			<result name="error">/WEB-INF/jsp/agent/scheduleStatusChartHome.jsp</result>
+	    </action>	 	   	    
+	   	<action name="liveScheduleDetailHome" class="dialogHomeAction">
+			<result name="success" type="chain">
+			    <param name="actionName">liveScheduleDetail</param>
+            	<param name="namespace">/agent/ajax</param>
+			</result>
+	    </action>	 		    
+	    <action name="dataImportHome" class="dialogHomeAction">
+			<result name="success" type="chain">
+			    <param name="actionName">dataImport</param>
+            	<param name="namespace">/agent/ajax</param>
+			</result>
+	    </action>	 		    
+	  </package>
+		
+	<package name="agent/ajax" namespace="/agent/ajax" extends="default">
+	    	    	   	
+	   	<action name="scheduleStatusChart" class="scheduleStatusChartAction">
+			<result name="input">/WEB-INF/jsp/agent/ajax/scheduleStatusChart.jsp</result>
+			<result name="success">/WEB-INF/jsp/agent/ajax/scheduleStatusChart.jsp</result>
+			<result name="error">/WEB-INF/jsp/agent/ajax/scheduleStatusChart.jsp</result>
+	    </action>	
+	    	    	   	
+	   	<action name="performanceChart" class="performanceChartAction">
+			<result name="input">/WEB-INF/jsp/agent/ajax/performanceChart.jsp</result>
+			<result name="success">/WEB-INF/jsp/agent/ajax/performanceChart.jsp</result>
+			<result name="error">/WEB-INF/jsp/agent/ajax/performanceChart.jsp</result>
+	    </action>	
+	   		        	    	   	
+	   	<action name="liveScheduleDetail" class="detailCaptureScheduleAction">
+			<result name="input">/WEB-INF/jsp/agent/ajax/liveScheduleDetail.jsp</result>
+			<result name="success">/WEB-INF/jsp/agent/ajax/liveScheduleDetail.jsp</result>
+			<result name="error">/WEB-INF/jsp/agent/ajax/liveScheduleDetail.jsp</result>
+	    </action>	
+	   		    	    	   	
+	   	<action name="dataImport" class="dataImportAction">
+			<result name="input">/WEB-INF/jsp/agent/ajax/dataImport.jsp</result>
+			<result name="success">/WEB-INF/jsp/agent/ajax/dataImport.jsp</result>
+			<result name="error">/WEB-INF/jsp/agent/ajax/dataImport.jsp</result>
+	    </action>	
+	   		    	    	   	
+	   	<action name="liveScheduleList" class="listCaptureScheduleAction" method="list">
+			<result name="input">/WEB-INF/jsp/agent/ajax/liveScheduleList.jsp</result>
+			<result name="success">/WEB-INF/jsp/agent/ajax/liveScheduleList.jsp</result>
+			<result name="error">/WEB-INF/jsp/agent/ajax/liveScheduleList.jsp</result>
+	    </action>	
+	    	   		    	    	   		    
+	    <action name="selectDistrict" class="districtSelectionAction">
+			<result name="input">/WEB-INF/jsp/agent/ajax/selectDistrict.jsp</result>
+			<result name="success">/WEB-INF/jsp/agent/ajax/selectDistrict.jsp</result>
+			<result name="error">/WEB-INF/jsp/agent/ajax/selectDistrict.jsp</result>
+	    </action>	 	   
+	   	
+	   	<action name="scheduleRecord" class="createCaptureScheduleAction">
+			<result name="input">/WEB-INF/jsp/agent/ajax/scheduleRecord.jsp</result>
+			<result name="next">/WEB-INF/jsp/agent/ajax/scheduleRecord2.jsp</result>
+			<result name="success">/WEB-INF/jsp/agent/ajax/scheduleRecord2.jsp</result>
+			<result name="error">/WEB-INF/jsp/agent/ajax/scheduleRecord.jsp</result>
+	    </action>
+	   	
+	   	<action name="cbtRecord" class="createCbtAction">
+			<result name="input">/WEB-INF/jsp/agent/ajax/cbtRecord.jsp</result>
+			<result name="success">/WEB-INF/jsp/agent/ajax/cbtRecord.jsp</result>
+			<result name="error">/WEB-INF/jsp/agent/ajax/cbtRecord.jsp</result>
+	    </action>
+	    	   	
+	   	<action name="cbtList" class="createCbtAction" method="list">
+			<result name="input">/WEB-INF/jsp/agent/ajax/cbtList.jsp</result>
+			<result name="success">/WEB-INF/jsp/agent/ajax/cbtList.jsp</result>
+			<result name="error">/WEB-INF/jsp/agent/ajax/cbtList.jsp</result>
+	    </action>
+	   		    	   	
+	   	<action name="schedulePhotos" class="scheduleItemPhotoAction">
+			<result name="input">/WEB-INF/jsp/agent/ajax/schedulePhotos.jsp</result>
+			<result name="success">/WEB-INF/jsp/agent/ajax/schedulePhotos.jsp</result>
+			<result name="error">/WEB-INF/jsp/agent/ajax/schedulePhotos.jsp</result>
+	    </action>	
+		    	   	
+	   	<action name="scheduleSearch" class="searchCaptureScheduleAction">
+			<result name="input">/WEB-INF/jsp/agent/ajax/scheduleSearch.jsp</result>
+			<result name="success">/WEB-INF/jsp/agent/ajax/scheduleSearch.jsp</result>
+			<result name="error">/WEB-INF/jsp/agent/ajax/scheduleSearch.jsp</result>
+	    </action>
+	        	    	    	   	
+	   	<action name="scheduleStart" class="startCaptureScheduleAction">
+			<result name="input">/WEB-INF/jsp/agent/ajax/liveScheduleList.jsp</result>
+			<result name="success">/WEB-INF/jsp/agent/ajax/liveScheduleList.jsp</result>
+			<result name="error">/WEB-INF/jsp/agent/ajax/liveScheduleList.jsp</result>
+	    </action>		   
+	    	   	
+	   	<action name="scheduleDetail" class="searchCaptureScheduleDetailAction">
+			<result name="input">/WEB-INF/jsp/agent/ajax/scheduleDetail.jsp</result>
+			<result name="success">/WEB-INF/jsp/agent/ajax/scheduleDetail.jsp</result>
+			<result name="error">/WEB-INF/jsp/agent/ajax/scheduleDetail.jsp</result>
+	    </action>	
+	    	    
+	    <action name="reregistrationRecord" class="reregistrationAction">
+			<result name="input">/WEB-INF/jsp/agent/ajax/reregistrationRecord.jsp</result>
+			<result name="success">/WEB-INF/jsp/agent/ajax/reregistrationRecord.jsp</result>
+			<result name="error">/WEB-INF/jsp/agent/ajax/reregistrationRecord.jsp</result>
+			<result name="list">/WEB-INF/jsp/agent/ajax/reregistrationRecord.jsp</result>
+	    </action>	    
+	    <action name="reregistrationList" class="reregistrationAction" method="list">
+			<result name="input">/WEB-INF/jsp/agent/ajax/reregistrationList.jsp</result>
+			<result name="success">/WEB-INF/jsp/agent/ajax/reregistrationList.jsp</result>
+			<result name="error">/WEB-INF/jsp/agent/ajax/reregistrationList.jsp</result>
+	    </action>
+	    <action name="reregistrationSearch" class="reregistrationAction" method="search">
+			<result name="input">/WEB-INF/jsp/agent/ajax/reregistrationList.jsp</result>
+			<result name="success">/WEB-INF/jsp/agent/ajax/reregistrationList.jsp</result>
+			<result name="error">/WEB-INF/jsp/agent/ajax/reregistrationList.jsp</result>
+	    </action>
+	    	    	    	    	    
+	    <action name="employerRecord" class="employerAction">
+			<result name="input">/WEB-INF/jsp/agent/ajax/employerRecord.jsp</result>
+			<result name="success">/WEB-INF/jsp/agent/ajax/employerRecord.jsp</result>
+			<result name="error">/WEB-INF/jsp/agent/ajax/employerRecord.jsp</result>
+			<result name="list">/WEB-INF/jsp/agent/ajax/employerList.jsp</result>
+	    </action>	    
+	    <action name="employerList" class="employerAction" method="list">
+			<result name="input">/WEB-INF/jsp/agent/ajax/employerList.jsp</result>
+			<result name="success">/WEB-INF/jsp/agent/ajax/employerList.jsp</result>
+			<result name="error">/WEB-INF/jsp/agent/ajax/employerList.jsp</result>
+	    </action>
+	    <action name="employerSearch" class="employerAction" method="search">
+			<result name="input">/WEB-INF/jsp/agent/ajax/employerList.jsp</result>
+			<result name="success">/WEB-INF/jsp/agent/ajax/employerList.jsp</result>
+			<result name="error">/WEB-INF/jsp/agent/ajax/employerList.jsp</result>
+	    </action>
+	    		    	    
+	    <action name="personRecord" class="personAction">
+			<result name="input">/WEB-INF/jsp/agent/ajax/personRecord.jsp</result>
+			<result name="success">/WEB-INF/jsp/agent/ajax/personRecord.jsp</result>
+			<result name="error">/WEB-INF/jsp/agent/ajax/personRecord.jsp</result>
+			<result name="list">/WEB-INF/jsp/agent/ajax/personList.jsp</result>
+	    </action>	    
+	    <action name="personList" class="personAction" method="list">
+			<result name="input">/WEB-INF/jsp/agent/ajax/personList.jsp</result>
+			<result name="success">/WEB-INF/jsp/agent/ajax/personList.jsp</result>
+			<result name="error">/WEB-INF/jsp/agent/ajax/personList.jsp</result>
+	    </action>
+	    <action name="personSearch" class="personAction" method="search">
+			<result name="input">/WEB-INF/jsp/agent/ajax/personList.jsp</result>
+			<result name="success">/WEB-INF/jsp/agent/ajax/personList.jsp</result>
+			<result name="error">/WEB-INF/jsp/agent/ajax/personList.jsp</result>
+	    </action>
+	    	    	    
+	    <action name="personalDetailRecord" class="personalDetailAction">
+			<result name="input">/WEB-INF/jsp/agent/ajax/personalDetailRecord.jsp</result>
+			<result name="success">/WEB-INF/jsp/agent/ajax/personalDetailRecord.jsp</result>
+			<result name="error">/WEB-INF/jsp/agent/ajax/personalDetailRecord.jsp</result>
+			<result name="list">/WEB-INF/jsp/agent/ajax/personalDetailList.jsp</result>
+	    </action>	    
+	    <action name="personalDetailList" class="personalDetailAction" method="list">
+			<result name="input">/WEB-INF/jsp/agent/ajax/personalDetailList.jsp</result>
+			<result name="success">/WEB-INF/jsp/agent/ajax/personalDetailList.jsp</result>
+			<result name="error">/WEB-INF/jsp/agent/ajax/personalDetailList.jsp</result>
+	    </action>  
+	    <action name="personalDetailSearch" class="personalDetailAction" method="search">
+			<result name="input">/WEB-INF/jsp/agent/ajax/personalDetailList.jsp</result>
+			<result name="success">/WEB-INF/jsp/agent/ajax/personalDetailList.jsp</result>
+			<result name="error">/WEB-INF/jsp/agent/ajax/personalDetailList.jsp</result>
+	    </action>  
+	    <action name="personalDetailView" class="personalDetailAction" method="select">
+			<result name="input">/WEB-INF/jsp/agent/ajax/personalDetailView.jsp</result>
+			<result name="success">/WEB-INF/jsp/agent/ajax/personalDetailView.jsp</result>
+			<result name="error">/WEB-INF/jsp/agent/ajax/personalDetailView.jsp</result>
+	    </action>  
+	    	    	    	    	    
+	    <action name="addressRecord" class="addressAction">
+			<result name="input">/WEB-INF/jsp/agent/ajax/addressRecord.jsp</result>
+			<result name="success">/WEB-INF/jsp/agent/ajax/addressRecord.jsp</result>
+			<result name="error">/WEB-INF/jsp/agent/ajax/addressRecord.jsp</result>
+			<result name="list">/WEB-INF/jsp/agent/ajax/addressList.jsp</result>
+	    </action>	    
+	    <action name="addressList" class="addressAction" method="list">
+			<result name="input">/WEB-INF/jsp/agent/ajax/addressList.jsp</result>
+			<result name="success">/WEB-INF/jsp/agent/ajax/addressList.jsp</result>
+			<result name="error">/WEB-INF/jsp/agent/ajax/addressList.jsp</result>
+	    </action>  
+	    <action name="addressSearch" class="addressAction" method="search">
+			<result name="input">/WEB-INF/jsp/agent/ajax/addressList.jsp</result>
+			<result name="success">/WEB-INF/jsp/agent/ajax/addressList.jsp</result>
+			<result name="error">/WEB-INF/jsp/agent/ajax/addressList.jsp</result>
+	    </action>  
+	    	       
+	    <action name="streetSelection" class="streetSelectionAction">
+		    <result name="input" type="redirectAction">
+		    	<param name="actionName">enumerationList</param>
+            	<param name="namespace">/agent/ajax</param>
+		    </result>	        
+			<result name="success">/WEB-INF/jsp/agent/ajax/streetSelectionList.jsp</result>
+		    <result name="error" type="redirectAction">
+		    	<param name="actionName">enumerationList</param>
+            	<param name="namespace">/agent/ajax</param>
+		    </result>			
+	    </action>  	    	    	    	    
+    </package>
+    
+    <package name="json" namespace="/json" extends="swapper, json-default">
+        
+	    <action name="listStateByCountry" class="countryStateSelectionAction">
+      		<result name="success" type="stream">
+            	<param name="contentType">application/json</param>
+                <param name="inputName">jsonStream</param>
+                <param name="bufferSize">1024</param>
+            </result>		
+	    </action>	    	    
+
+	    <action name="listOccupation" class="occupationSelectionAction">
+      		<result name="success" type="stream">
+            	<param name="contentType">application/json</param>
+                <param name="inputName">jsonStream</param>
+                <param name="bufferSize">1024</param>
+            </result>		
+	    </action>
+
+	    <action name="listRelative" class="relativeSelectionAction">
+      		<result name="success" type="stream">
+            	<param name="contentType">application/json</param>
+                <param name="inputName">jsonStream</param>
+                <param name="bufferSize">1024</param>
+            </result>		
+	    </action>
+
+	    <action name="listEmployer" class="employerSelectionAction">
+      		<result name="success" type="stream">
+            	<param name="contentType">application/json</param>
+                <param name="inputName">jsonStream</param>
+                <param name="bufferSize">1024</param>
+            </result>		
+	    </action>
+
+	    <action name="listPersonalDetail" class="personalDetailSelectionAction">
+      		<result name="success" type="stream">
+            	<param name="contentType">application/json</param>
+                <param name="inputName">jsonStream</param>
+                <param name="bufferSize">1024</param>
+            </result>		
+	    </action>
+
+	    <action name="listAddress" class="addressSelectionAction">
+      		<result name="success" type="stream">
+            	<param name="contentType">application/json</param>
+                <param name="inputName">jsonStream</param>
+                <param name="bufferSize">1024</param>
+            </result>		
+	    </action>	
+	        	    	    	    	    	
+	    <action name="listNationality" class="nationalitySelectionAction">
+      		<result name="success" type="stream">
+            	<param name="contentType">application/json</param>
+                <param name="inputName">jsonStream</param>
+                <param name="bufferSize">1024</param>
+            </result>		
+	    </action>	
+	</package>
+	
+</struts>
