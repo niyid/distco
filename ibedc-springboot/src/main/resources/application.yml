@@ -1,0 +1,59 @@
+spring:
+  application:
+    name: ibedc-api
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/ibedc?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+    username: ${DB_USER:ibedc}
+    password: ${DB_PASS:ibedc_pass}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate          # use Flyway/Liquibase in production; 'update' for dev
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        format_sql: true
+    show-sql: false
+    open-in-view: false           # no OSIV – services own transactions
+
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USER:}
+    password: ${MAIL_PASS:}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 60MB
+
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+# JWT
+ibedc:
+  jwt:
+    secret: ${JWT_SECRET:changeme-at-least-32-chars-long!!}
+    expiration-ms: 86400000      # 24 h
+  sms:
+    sender-url: ${SMS_URL:}
+    user: ${SMS_USER:}
+    pass: ${SMS_PASS:}
+
+logging:
+  level:
+    com.techducat.ibedc: DEBUG
+    org.springframework.security: INFO
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
