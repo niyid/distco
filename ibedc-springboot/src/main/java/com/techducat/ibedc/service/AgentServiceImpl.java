@@ -1,6 +1,7 @@
 package com.techducat.ibedc.service;
 
 import com.techducat.ibedc.config.JwtUtil;
+import com.techducat.ibedc.config.Sha512MigrationPasswordEncoder;
 import com.techducat.ibedc.dto.*;
 import com.techducat.ibedc.model.*;
 import com.techducat.ibedc.repository.*;
@@ -38,22 +39,40 @@ public class AgentServiceImpl implements AgentService {
     private final ElectricPoleRepository poleRepository;
     private final ElectricTransformerRepository transformerRepository;
     private final CbtRepository cbtRepository;
+
+    /**
+     * Primary BCrypt encoder — registered as a Spring bean in SecurityConfig.
+     * All new passwords (registration, admin reset) go through this directly.
+     */
     private final PasswordEncoder passwordEncoder;
+
+    /**
+     * Migration-aware wrapper that can also verify the legacy SHA-512 hashes
+     * that exist in the database before this Spring Boot migration.
+     * Instantiated in {@code @PostConstruct} (after Spring injects
+     * {@code passwordEncoder}) so it never leaks into the Spring Security
+     * filter chain, which must only see BCrypt.
+     */
+    private Sha512MigrationPasswordEncoder migrationEncoder;
+
     private final JwtUtil jwtUtil;
+
+    @jakarta.annotation.PostConstruct
+    private void initMigrationEncoder() {
+        migrationEncoder = new Sha512MigrationPasswordEncoder(passwordEncoder);
+    }
 
     // ── Authentication ───────────────────────────────────────────────────────
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional   // NOT readOnly — may write upgraded password hash
     public AuthResponse login(String userName, String password) {
         log.debug("login attempt for user: {}", userName);
 
         AppUser user = userRepository.findActiveByUserName(userName)
                 .orElseThrow(() -> new EntityNotFoundException("Invalid credentials"));
 
-        if (!passwordEncoder.matches(password, user.getPasswordHash())) {
-            throw new SecurityException("Invalid credentials");
-        }
+        verifyAndMigratePassword(password, user);
 
         String token = jwtUtil.generateToken(user.getUserName(), user.getId(), user.getRoles());
 
@@ -67,6 +86,46 @@ public class AgentServiceImpl implements AgentService {
             response.setDistrictId(user.getEnumerationAgent().getEnumerationArea().getId());
         }
         return response;
+    }
+
+    /**
+     * Verifies the supplied plain-text password against whatever algorithm
+     * produced the stored hash, then silently upgrades to BCrypt if needed.
+     *
+     * <p>Algorithm:
+     * <ol>
+     *   <li>If the stored hash is already BCrypt — verify with BCrypt only.</li>
+     *   <li>If the stored hash is legacy SHA-512 — verify with SHA-512.
+     *       On success, re-hash with BCrypt and persist so that next login
+     *       uses BCrypt (the hash is self-healing; zero admin intervention).</li>
+     * </ol>
+     *
+     * @throws SecurityException on bad credentials (same message regardless of
+     *     algorithm to avoid oracle attacks)
+     */
+    private void verifyAndMigratePassword(String rawPassword, AppUser user) {
+        String storedHash = user.getPasswordHash();
+
+        if (migrationEncoder.isBcrypt(storedHash)) {
+            // Fast path: already migrated — BCrypt only.
+            if (!passwordEncoder.matches(rawPassword, storedHash)) {
+                throw new SecurityException("Invalid credentials");
+            }
+            return;
+        }
+
+        // Legacy SHA-512 path.
+        if (!migrationEncoder.matches(rawPassword, storedHash)) {
+            throw new SecurityException("Invalid credentials");
+        }
+
+        // ✔ Correct password — upgrade hash in-place.
+        String bcryptHash = passwordEncoder.encode(rawPassword);
+        user.setPasswordHash(bcryptHash);
+        userRepository.save(user);
+
+        log.info("Password hash migrated from SHA-512 to BCrypt for user '{}'",
+                user.getUserName());
     }
 
     // ── Geo lookups ──────────────────────────────────────────────────────────
@@ -121,7 +180,6 @@ public class AgentServiceImpl implements AgentService {
             schedule.setAssignedAgents(agents);
         }
 
-        // Build schedule items based on capture type
         List<CaptureScheduleItem> items = buildScheduleItems(
                 req.getCaptureType(), district, req.isIncludeSkipped(), schedule);
         schedule.setScheduleItems(items);
@@ -147,7 +205,6 @@ public class AgentServiceImpl implements AgentService {
                 items.add(item);
             }
         }
-        // ADDRESS, CUSTOMER, POLYGON item creation follows the same pattern
         return items;
     }
 
@@ -223,7 +280,6 @@ public class AgentServiceImpl implements AgentService {
         item.setCaptureStatus(CaptureStatus.COMPLETED);
         item.setCompletionDate(req.getCapturedAt() != null ? req.getCapturedAt() : LocalDateTime.now());
 
-        // Update the GeoStreet length from recorded GPS trail
         if (req.getDistanceKms() != null) {
             GeoStreet street = item.getGeoStreet();
             street.setLengthKms(req.getDistanceKms());
@@ -264,4 +320,5 @@ public class AgentServiceImpl implements AgentService {
     public Optional<Cbt> fetchActiveCbt(Long agentId, CaptureType captureType) {
         return cbtRepository.findActiveForAgent(agentId, captureType, LocalDate.now());
     }
+
 }

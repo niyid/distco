@@ -1,0 +1,29 @@
+# Backup directories
+backup_before_*/
+
+# Maven build output
+target/
+*.class
+*.jar
+*.war
+*.ear
+
+# Android/Gradle build output
+build/
+.gradle/
+local.properties
+*.apk
+*.aab
+
+# IDE files
+.idea/
+*.iml
+.eclipse/
+.settings/
+.project
+.classpath
+*.swf
+
+# OS noise
+.DS_Store
+Thumbs.db
