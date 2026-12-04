@@ -14,6 +14,8 @@
 #   --datadir DIR            set application.dataDir to DIR in application.properties (backup kept in ~/.distco-backup)
 #   --techducat-util DIR     build/install techducat-common from this checkout first (runs prepare-techducat-common.sh)
 #   --build                  run `mvn package` at the end and report the WAR
+#   --install-tomcat         download the newest Tomcat 11 into ~/tomcat11 (checksum verified), HTTP port 8081 (--tomcat-port N)
+#                            next to any existing Tomcat 9 (which the API cannot run on: it needs Jakarta, Tomcat 10.1+)
 #   --inspect                after the app has started once: write the generated user/role table definitions to ~/distco-schema.txt
 #   --skip-db                skip step 2 (database)
 #   --properties FILE        use another properties file
@@ -26,7 +28,7 @@ set -uo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PROPS="$REPO/distco-domain/src/main/resources/application.properties"
-INSTALL_MYSQL=0; NEW_DATADIR=""; TDU=""; BUILD=0; INSPECT=0; SKIP_DB=0
+INSTALL_MYSQL=0; NEW_DATADIR=""; TDU=""; BUILD=0; INSPECT=0; SKIP_DB=0; INSTALL_TOMCAT=0; TPORT=8081
 OK=0; WARN=0; FAIL=0
 
 while [ $# -gt 0 ]; do
@@ -37,8 +39,10 @@ while [ $# -gt 0 ]; do
     --build) BUILD=1 ;;
     --inspect) INSPECT=1 ;;
     --skip-db) SKIP_DB=1 ;;
+    --install-tomcat) INSTALL_TOMCAT=1 ;;
+    --tomcat-port) TPORT="${2:?--tomcat-port needs a number}"; shift ;;
     --properties) PROPS="${2:?--properties needs a file}"; shift ;;
-    -h|--help) sed -n '2,29p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,32p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "unknown option: $1 (see --help)" >&2; exit 2 ;;
   esac
   shift
@@ -66,8 +70,10 @@ if [ -n "$NEW_DATADIR" ]; then
   ok "application.dataDir set to $NEW_DATADIR (backup of the old file: $b)"
 fi
 
-placeholders=$(grep -n 'CHANGE_ME' "$PROPS" | sed 's/=.*//' | tr '\n' ' ')
-if [ -n "$placeholders" ]; then fail "placeholders still present for: $placeholders"; else ok "no CHANGE_ME placeholders"; fi
+placeholders=$(grep -E '^database\.(url|username|password)=.*CHANGE_ME' "$PROPS" | sed 's/=.*//' | tr '\n' ' ')
+otherph=$(grep -E 'CHANGE_ME' "$PROPS" | grep -vE '^database\.(url|username|password)=' | sed -E 's/=.*//' | tr '\n' ' ')
+if [ -n "$placeholders" ]; then fail "database settings still hold CHANGE_ME: $placeholders"; else ok "database settings have real values"; fi
+if [ -n "$otherph" ]; then warn "other settings still hold CHANGE_ME (the features that use them will not work): $otherph"; fi
 
 URL="$(prop database.url)"; DBUSER="$(prop database.username)"; DBPASS="$(prop database.password)"
 DATADIR="$(prop application.dataDir)"
@@ -135,7 +141,7 @@ find_admin_access() {
 if [ "$SKIP_DB" -eq 1 ]; then
   step "MySQL database (skipped)"
 elif [ -n "$placeholders" ]; then
-  step "MySQL database"; fail "skipped: replace the CHANGE_ME values in application.properties first (a placeholder must never become a real password)"
+  step "MySQL database"; fail "skipped: replace the CHANGE_ME database values in application.properties first (a placeholder must never become a real password). Is this the repo copy instead of your edited one?"
 elif [ -z "$DB" ] || [ -z "$DBUSER" ] || [ -z "$DBPASS" ]; then
   step "MySQL database"; fail "skipped: fix the database settings above first"
 else
@@ -213,27 +219,60 @@ if [ -n "$sms" ]; then probe "$sh" "$sp_" && ok "SMS gateway reachable at $sh:$s
 ldap="$(prop auth.ldap.uri)"; if [ -n "$ldap" ]; then lhp="${ldap#*://}"; lhp="${lhp%%/*}"; lh="${lhp%%:*}"; lp="${lhp##*:}"
   probe "$lh" "$lp" && ok "LDAP reachable at $lh:$lp" || warn "nothing listening at $lh:$lp (auth.ldap.uri): LDAP login/import will fail; auth.automaticImport=$(prop auth.automaticImport)"; fi
 
+install_tomcat() {
+  local base="${TOMCAT_MIRROR:-https://dlcdn.apache.org/tomcat/tomcat-11}" dest="$HOME/tomcat11" tmp idx ver tgz
+  if [ -e "$dest" ]; then ok "$dest already exists: not touching it"; return; fi
+  have curl || { fail "curl is needed to download Tomcat"; return; }
+  [[ "$TPORT" =~ ^[0-9]+$ ]] || { fail "--tomcat-port must be a number"; return; }
+  if probe 127.0.0.1 "$TPORT"; then warn "something already listens on port $TPORT; pass --tomcat-port with a free port"; fi
+  idx="$(curl -fsS "$base/")" || { fail "cannot reach $base"; return; }
+  ver="$(printf '%s' "$idx" | grep -oE 'v11\.[0-9]+\.[0-9]+' | sort -uV | tail -1)"
+  [ -n "$ver" ] || { fail "could not find a Tomcat 11 release at $base"; return; }
+  tgz="apache-tomcat-${ver#v}.tar.gz"; tmp="$(mktemp -d)"
+  echo "  downloading Tomcat ${ver#v} ..."
+  if ! curl -fsSL -o "$tmp/$tgz" "$base/$ver/bin/$tgz" || ! curl -fsSL -o "$tmp/$tgz.sha512" "$base/$ver/bin/$tgz.sha512"; then rm -rf "$tmp"; fail "download failed"; return; fi
+  if ! (cd "$tmp" && sha512sum -c "$tgz.sha512" >/dev/null 2>&1); then rm -rf "$tmp"; fail "checksum of $tgz does not match: not installing"; return; fi
+  ok "checksum verified"
+  tar xzf "$tmp/$tgz" -C "$tmp" && mv "$tmp/apache-tomcat-${ver#v}" "$dest" && rm -rf "$tmp" || { fail "unpacking failed"; return; }
+  chmod +x "$dest"/bin/*.sh
+  sed -i "s/<Server port=\"8005\"/<Server port=\"$((TPORT + 100))\"/; s/<Connector port=\"8080\"/<Connector port=\"$TPORT\"/" "$dest/conf/server.xml"
+  grep -q "port=\"$TPORT\"" "$dest/conf/server.xml" && ok "Tomcat ${ver#v} installed in $dest, HTTP port $TPORT, shutdown port $((TPORT + 100))" || fail "installed, but could not set the HTTP port in conf/server.xml"
+}
 step "Tomcat"
-found=0
+[ "$INSTALL_TOMCAT" -eq 1 ] && install_tomcat
+found=0; good=0
 for d in "${CATALINA_HOME:-}" /opt/tomcat* /opt/apache-tomcat* /usr/share/tomcat1* /var/lib/tomcat1* "$HOME"/apache-tomcat* "$HOME"/tomcat*; do
   [ -n "$d" ] && [ -f "$d/lib/catalina.jar" ] || continue
   v="$(java -cp "$d/lib/catalina.jar" org.apache.catalina.util.ServerInfo 2>/dev/null | sed -n 's/^Server number: *//p')"
   found=1
-  case "$v" in 10.1.*|11.*|1[2-9].*) ok "$d  (Tomcat $v)" ;; *) warn "$d  (Tomcat ${v:-?}): the API needs Tomcat 10.1 or newer (Servlet 6)" ;; esac
+  case "$v" in 10.1.*|11.*|1[2-9].*) ok "$d  (Tomcat $v)"; good=1 ;; *) warn "$d  (Tomcat ${v:-?}): too old for the API (needs Tomcat 10.1+, Jakarta). Leave it for javax apps such as Cyclos; use a second Tomcat for Distco" ;; esac
 done
 [ "$found" -eq 1 ] || warn "no Tomcat found in the usual places; set CATALINA_HOME"
+[ "$good" -eq 1 ] || warn "no Tomcat 10.1+ found: re-run with --install-tomcat (installs Tomcat 11 into ~/tomcat11 on port $TPORT)"
 
 # ---------------------------------------------------------------------------------------------------------------
 step "Build"
 tc_jar="$(ls "$HOME"/.m2/repository/com/techducat/techducat-common/1.0-SNAPSHOT/techducat-common-*.jar 2>/dev/null | head -1)"
+tc_failed=0
 if [ -n "$TDU" ]; then
-  echo "  running prepare-techducat-common.sh on $TDU ..."
-  if "$REPO/tools/prepare-techducat-common.sh" "$TDU"; then ok "techducat-common installed"; tc_jar=1; else fail "techducat-common build failed (output above)"; fi
+  if [ ! -f "$TDU/techducat-common/pom.xml" ]; then
+    fail "$TDU/techducat-common/pom.xml not found: pass the real folder of your techducat-util checkout (find ~ -maxdepth 3 -type d -name techducat-util)"; tc_failed=1
+  else
+    echo "  running prepare-techducat-common.sh on $TDU ..."
+    if "$REPO/tools/prepare-techducat-common.sh" "$TDU"; then ok "techducat-common built and installed"; tc_jar="$(ls "$HOME"/.m2/repository/com/techducat/techducat-common/1.0-SNAPSHOT/techducat-common-*.jar 2>/dev/null | head -1)"
+    else fail "techducat-common build failed (output above)"; tc_failed=1; fi
+  fi
+fi
+if [ -n "$tc_jar" ] && [ "$tc_failed" -eq 0 ] && have unzip; then   # an old javax-based build in ~/.m2 would break the Distco build
+  cls="$(unzip -p "$tc_jar" com/techducat/entity/Personnel.class 2>/dev/null | tr -c '[:print:]' ' ')"
+  if [ -n "$cls" ] && echo "$cls" | grep -q 'javax/persistence' && ! echo "$cls" | grep -q 'jakarta/persistence'; then
+    fail "the techducat-common in ~/.m2 is an old javax build ($(basename "$tc_jar")): rebuild it with --techducat-util"; tc_failed=1
+  fi
 fi
 if [ -z "$tc_jar" ]; then warn "techducat-common is not in ~/.m2 yet: run  tools/prepare-techducat-common.sh /path/to/techducat-util  (or pass --techducat-util)"
-elif [ -z "$TDU" ]; then ok "techducat-common found in ~/.m2"; fi
+elif [ -z "$TDU" ] && [ "$tc_failed" -eq 0 ]; then ok "techducat-common found in ~/.m2 ($(date -r "$tc_jar" +%F))"; fi
 if [ "$BUILD" -eq 1 ]; then
-  if [ -z "$tc_jar" ]; then fail "not building: techducat-common is missing"
+  if [ -z "$tc_jar" ] || [ "$tc_failed" -ne 0 ]; then fail "not building: techducat-common is missing or failed (see above)"
   else
     echo "  mvn package ..."
     if (cd "$REPO" && mvn -q package); then ok "built $REPO/distco-api/target/distcow.war"; else fail "mvn package failed (output above)"; fi
