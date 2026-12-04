@@ -138,6 +138,8 @@ public class AgentServiceImpl extends DaoServiceImpl implements AgentService {
 	public static final int PASSWORD_LENGTH = 10;
 
 	private String smsSenderUrl;
+	/** Folder for generated Excel exports; set from application.dataDir in applicationContext.xml. Falls back to the JVM temp dir. */
+	private String exportDir = System.getProperty("java.io.tmpdir");
 
 	private String smsSenderUser;
 
@@ -260,6 +262,12 @@ public class AgentServiceImpl extends DaoServiceImpl implements AgentService {
 	}
 
 	public static final Log LOG = LogFactory.getLog(AgentServiceImpl.class);
+
+	public void setExportDir(String exportDir) {
+		if (exportDir != null && !exportDir.trim().isEmpty()) {
+			this.exportDir = exportDir.trim();
+		}
+	}
 
 	public void setSmsSenderUrl(String smsSenderUrl) {
 		this.smsSenderUrl = smsSenderUrl;
@@ -2429,7 +2437,11 @@ public class AgentServiceImpl extends DaoServiceImpl implements AgentService {
 		// SimpleDateFormat("dd/MM/yyyy HH:mm");
 		File wkFile = null;
 		try {
-			wkFile = new File("/home/odada/data/ibedc/" + "export_" + System.currentTimeMillis() + ".xls");
+			File exportFolder = new File(exportDir);
+			if (!exportFolder.isDirectory() && !exportFolder.mkdirs()) {
+				throw new IOException("Cannot create export folder " + exportFolder);
+			}
+			wkFile = new File(exportFolder, "export_" + System.currentTimeMillis() + ".xls");
 			if (wkFile.exists()) {
 				wkFile.delete();
 			}

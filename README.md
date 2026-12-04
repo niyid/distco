@@ -40,6 +40,12 @@ returns valid JSON (the old autocomplete string broke on names containing quotes
 
 ## Build and deploy
 * **Android**: open `android/` in Android Studio (JDK 17) → Sync → Run. Wrapper files are not included; Studio creates them.
+* **Prepare the machine** (once): `tools/setup-environment.sh` reads your `application.properties` and checks JDK 17+, Maven, MySQL and
+  Tomcat 10.1+; creates the MySQL database and application user named in the file (it never drops anything, never replaces a working
+  login, and refuses to run while a `CHANGE_ME` is left in the file); creates `application.dataDir` with `lucene/` and `export/`;
+  and warns if the SMS gateway or LDAP is not reachable. Options: `--install-mysql`, `--datadir DIR`, `--techducat-util DIR`, `--build`,
+  `--skip-db`, `--inspect` (after the first start: writes the generated user/role table definitions, without data, to `~/distco-schema.txt`).
+  Tested against MySQL 8.0 including re-runs, a changed password, an existing database, and a password containing `' $ \ #`.
 * **Backend** (JDK 17+, Maven 3.9+, internet access to Maven Central):
   1. `tools/prepare-techducat-common.sh /path/to/techducat-util` — migrates `javax.persistence` → `jakarta.persistence` in
      techducat-common (33 files) and installs `com.techducat:techducat-common:1.0-SNAPSHOT` into `~/.m2`.

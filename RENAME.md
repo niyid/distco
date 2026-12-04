@@ -13,7 +13,7 @@ app's login and home screens (`R.string.company_name`) and in the docs/POM name.
 | `distco-domain/.../application.properties` | `database.url=jdbc:mysql://localhost/ibedc…`, `database.username=ibedc` | the actual MySQL database / user names |
 | same file | `application.securityId=ibedc` | the security-model application id; role rows in the database carry it |
 | `AgentServiceImpl.java` (~line 2610) | `role.setApplication("ibedc")` | written into new user-role rows; must match the id above |
-| `AgentServiceImpl.java` (~line 2427) | `/home/odada/data/ibedc/` | export directory on your server |
+| `AgentServiceImpl.java` | `/home/odada/data/ibedc/` | no longer hard-coded: Excel exports go to `<application.dataDir>/export` (see `exportDir` in `applicationContext.xml`) |
 
 If you rename the database/user/security id yourself, change all of them together and migrate the role rows.
 
