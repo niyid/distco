@@ -13,7 +13,7 @@ import com.techducat.distco.model.CaptureScheduleItemPolygon;
 import com.techducat.distco.model.CaptureScheduleItemStreet;
 import com.techducat.distco.model.CaptureStatistics;
 import com.techducat.distco.model.ImageFile;
-import com.vividsolutions.jts.geom.Coordinate;
+import org.locationtech.jts.geom.Coordinate;
 
 /** DTO mapping shared by the API classes. */
 final class Support {

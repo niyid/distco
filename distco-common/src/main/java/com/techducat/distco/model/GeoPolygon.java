@@ -8,9 +8,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 
-import org.hibernate.annotations.Type;
-
-import com.vividsolutions.jts.geom.Polygon;
+import org.locationtech.jts.geom.Polygon;
 
 @Entity
 public class GeoPolygon implements Serializable {
@@ -46,7 +44,6 @@ public class GeoPolygon implements Serializable {
 		this.description = description;
 	}
 
-	@Type(type="org.hibernate.spatial.GeometryType")
 	@Column(nullable = false)
 	public Polygon getBuildingPolygon() {
 		return buildingPolygon;

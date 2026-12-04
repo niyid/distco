@@ -40,12 +40,33 @@ returns valid JSON (the old autocomplete string broke on names containing quotes
 
 ## Build and deploy
 * **Android**: open `android/` in Android Studio (JDK 17) → Sync → Run. Wrapper files are not included; Studio creates them.
-* **Backend**: `mvn package` from the repo root (after merging your old parent pom, see below) → deploy `distco-api/target/distcow.war`
-  to Tomcat 10.1+ or 11 (Jakarta EE 10/11, Servlet 6.x). Context path = WAR name → app URL `https://host/distcow`.
+* **Backend** (JDK 17+, Maven 3.9+, internet access to Maven Central):
+  1. `tools/prepare-techducat-common.sh /path/to/techducat-util` — migrates `javax.persistence` → `jakarta.persistence` in
+     techducat-common (33 files) and installs `com.techducat:techducat-common:1.0-SNAPSHOT` into `~/.m2`.
+  2. `mvn package` in this repo → `distco-api/target/distcow.war` → deploy to Tomcat 10.1+ or 11 (Jakarta EE 10/11, Servlet 6.x).
+     Context path = WAR name → app URL `https://host/distcow`.
   `distco-api` does not import Spring: it finds `AgentService` in the same Spring context the old WARs used
   (`parentContextKey` = `distco.domain.context`, see `web.xml`).
-* Parent pom: the original `com.ibedc:ibedc-app` parent was not in the upload. `pom.xml` here only lists the modules —
-  copy your old parent's `dependencyManagement`/properties/plugins into it (rename its coordinates to `com.distco:distco-app`).
+* **Stack** (same as your techducat-common pom): Spring 6.1, Spring Security 6.1, Hibernate 6.2 + Hibernate Spatial, Hibernate Search 6.2
+  (Lucene), Jakarta Persistence 3.1, MySQL Connector/J 8. The original ibedc-app was an Eclipse workspace project with no Maven build
+  (libraries came from a `GLASSFISH_APP_LIB` user library: Spring 3.0.3, Hibernate 4.1.2). The poms here are new.
+
+### Changes made to the domain layer for that stack
+* `AgentServiceImpl`: JAI (not available as a Maven artifact) replaced by `javax.imageio` in `resizeImageUsingEncoding` (tested: scale-down only,
+  alpha→JPEG, corrupt data → `IOException`); `javax.persistence.Query` → `jakarta`; backport `Collections` → `java.util.Collections`.
+* `GeoPolygon`: JTS `com.vividsolutions` → `org.locationtech.jts`; `@Type(type=…)` removed (Hibernate Spatial 6 maps JTS types automatically).
+* `applicationContext.xml`: removed `OracleLobHandler` and `CommonsDbcpNativeJdbcExtractor` (removed from Spring 5; the database is MySQL);
+  `PropertyPlaceholderConfigurer` → `PropertySourcesPlaceholderConfigurer`; the file-path `EntityScanner` (it pointed at
+  `/home/odada/workspace/.../bin/` folders, which cannot work inside a WAR) → `packagesToScan`; Hibernate Search 4 keys → Search 6 keys;
+  `javax.persistence.validation.*` → `jakarta.*`; unused c3p0 settings removed (a plain `DataSource` is supplied, so they never applied);
+  the unused `oxm` namespace removed.
+* `beanRefContext.xml`: removed the `Log4jConfigurer` bean (class removed in Spring 5).
+* `META-INF/persistence.xml` removed (an empty unit; nothing looks it up).
+* `application.properties`: MySQL driver `com.mysql.cj.jdbc.Driver`; `&amp;` → `&` in the JDBC URL; dialect `org.hibernate.dialect.MySQLDialect`;
+  `jakarta.validation.groups.Default`; `entityScanner.locationPatterns` removed.
+  **If you keep your own local copy of this file (real credentials), apply these 6 changes there by hand.**
+* Tests moved to `src/test`; `AgentServiceTest` needs a live database, so Surefire skips it.
+* `distco-common/pom.xml` no longer runs the Jakarta Transformer (it was not a declared dependency, so the build would have failed).
 
 ## Testing (what was actually run)
 `testing/run-tests.sh` (needs JDK 17+, Tomcat 10.1 or 11 via `CATALINA_HOME`/`TC_CONF`, Jackson jars, python3 + `requests`) does:
@@ -63,8 +84,17 @@ static contract check — every field the customer form sends matches what the s
 ### NOT verified — please read
 * The Android app was **not compiled or run** (no Android SDK / Gradle repositories reachable here). A syntax parse is not a compile:
   expect a few type/import fixes on first build.
-* `AgentServiceImpl` and everything under it (Hibernate queries, the database, the real `techducat-*` libraries, Spring wiring) was **never executed**.
-  The API was tested against a fake service; real-data behaviour is untested.
+* `AgentServiceImpl` and everything under it (Hibernate queries, the database, Spring wiring) was **never executed**, and was **never compiled
+  against the modern libraries**: Maven Central is blocked where this was prepared. What *was* done: it was compiled with `javac` against the
+  real legacy jars from your `GLASSFISH_APP_LIB` (Spring 3.0.3 / Hibernate 4.1.2). The only errors in Distco's own code were the JAI imports (now
+  removed); the other errors were in `techducat-common`, whose sources are already written for Spring Security 6 and Hibernate Search 6.
+  Expect compile errors in `techducat-common` itself (Hibernate 5→6 API changes) and possibly a few in `AgentServiceImpl` on the first
+  `mvn package`. The poms were checked by Maven's model validator offline: no structural errors (it could not download the Spring BOMs here).
+* `techducat-common` is only half migrated in your repo (33 files `javax.persistence`, 5 `jakarta.persistence`); `tools/prepare-techducat-common.sh` does the
+  mechanical part. Its `EntityScanner`/`techducat-spring-util` are no longer used by Distco.
+* Connection pooling: the `dataSource` bean is Spring's `DriverManagerDataSource`, which opens a new connection per use. It was like that before;
+  consider HikariCP for production.
+* Logging: `commons-logging.properties` and `log4j.xml` target Log4j 1.x, which is not on the new classpath; techducat-common brings logback.
 * Tomcat versions tried: **10.1.61** and **11.0.18** (the Ubuntu-packaged build; Apache's hosts were blocked, so 11.0.29 itself was not tried).
   Tomcat 11 reports an oversize upload with a different exception than 10.1, which made an 11 MB photo return 500; `ApiServlet` now
   answers 413 with a JSON error on both.

@@ -1,12 +1,14 @@
 package com.techducat.distco.service;
 
-import java.awt.RenderingHints;
-import java.awt.image.renderable.ParameterBlock;
+import java.awt.Graphics2D;
+import java.awt.Image;
+import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import javax.imageio.ImageIO;
 import java.net.HttpURLConnection;
 import java.net.MalformedURLException;
 import java.net.URL;
@@ -24,10 +26,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
-import javax.media.jai.JAI;
-import javax.media.jai.OpImage;
-import javax.media.jai.RenderedOp;
-import javax.persistence.Query;
+import jakarta.persistence.Query;
 
 import jxl.Cell;
 import jxl.Sheet;
@@ -48,7 +47,6 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.security.core.token.Sha512DigestUtils;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.sun.media.jai.codec.SeekableStream;
 import com.techducat.entity.Country;
 import com.techducat.entity.Personnel;
 import com.techducat.distco.model.AddressRegistration;
@@ -106,7 +104,7 @@ import com.techducat.security.model.UserRole;
 import com.techducat.security.model.UserStatus;
 import com.techducat.service.DaoServiceImpl;
 
-import edu.emory.mathcs.backport.java.util.Collections;
+import java.util.Collections;
 
 @Transactional
 public class AgentServiceImpl extends DaoServiceImpl implements AgentService {
@@ -146,8 +144,6 @@ public class AgentServiceImpl extends DaoServiceImpl implements AgentService {
 	private String smsSenderPass;
 
 	static {
-		System.setProperty("com.sun.media.jai.disableMediaLib", "true");
-
 		HEADER_MAP.put("geoStreet.description", "Street");
 		HEADER_MAP.put("buildingNumber", "Building Number");
 		HEADER_MAP.put("scheduleAgent.displayName", "Agent");
@@ -2375,35 +2371,44 @@ public class AgentServiceImpl extends DaoServiceImpl implements AgentService {
 	}
 
 	protected byte[] resizeImageUsingEncoding(byte[] pImageData, int pMaxWidth, String encodingFormat) throws IOException {
-		InputStream imageInputStream = new ByteArrayInputStream(pImageData);
-		// read in the original image from an input stream
-		SeekableStream seekableImageStream = SeekableStream.wrapInputStream(imageInputStream, true);
-		RenderedOp originalImage = JAI.create(JAI_STREAM_ACTION, seekableImageStream);
-		((OpImage) originalImage.getRendering()).setTileCache(null);
-		int origImageWidth = originalImage.getWidth();
-		// now resize the image
-		double scale = 1.0;
-		if (pMaxWidth > 0 && origImageWidth > pMaxWidth) {
-			scale = (double) pMaxWidth / originalImage.getWidth();
+		// Replaces the former JAI pipeline (stream -> subsample-average -> encode) with the JDK's ImageIO, which needs no extra jars.
+		BufferedImage original;
+		try (InputStream in = new ByteArrayInputStream(pImageData)) {
+			original = ImageIO.read(in);
 		}
-		ParameterBlock paramBlock = new ParameterBlock();
-		paramBlock.addSource(originalImage); // The source image
-		paramBlock.add(scale); // The xScale
-		paramBlock.add(scale); // The yScale
-		paramBlock.add(0.0); // The x translation
-		paramBlock.add(0.0); // The y translation
+		if (original == null) {
+			throw new IOException("Unsupported or corrupt image data");
+		}
+		int width = original.getWidth();
+		int height = original.getHeight();
+		// only ever scale down, never up (same rule as before)
+		double scale = 1.0;
+		if (pMaxWidth > 0 && width > pMaxWidth) {
+			scale = (double) pMaxWidth / width;
+		}
+		int newWidth = Math.max(1, (int) Math.round(width * scale));
+		int newHeight = Math.max(1, (int) Math.round(height * scale));
 
-		RenderingHints qualityHints = new RenderingHints(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+		// JPEG has no alpha channel; other formats keep it
+		boolean jpeg = encodingFormat != null && (encodingFormat.equalsIgnoreCase("JPEG") || encodingFormat.equalsIgnoreCase("JPG"));
+		BufferedImage resized = new BufferedImage(newWidth, newHeight, jpeg || !original.getColorModel().hasAlpha() ? BufferedImage.TYPE_INT_RGB : BufferedImage.TYPE_INT_ARGB);
+		Image scaled = scale < 1.0 ? original.getScaledInstance(newWidth, newHeight, Image.SCALE_AREA_AVERAGING) : original;
+		Graphics2D g = resized.createGraphics();
+		try {
+			if (jpeg) {
+				g.setColor(java.awt.Color.WHITE);
+				g.fillRect(0, 0, newWidth, newHeight);
+			}
+			g.drawImage(scaled, 0, 0, null);
+		} finally {
+			g.dispose();
+		}
 
-		RenderedOp resizedImage = JAI.create(JAI_SUBSAMPLE_AVERAGE_ACTION, paramBlock, qualityHints);
-
-		// lastly, write the newly-resized image to an output stream, in a
-		// specific encoding
 		ByteArrayOutputStream encoderOutputStream = new ByteArrayOutputStream();
-		JAI.create(JAI_ENCODE_ACTION, resizedImage, encoderOutputStream, encodingFormat, null);
-		// Export to Byte Array
-		byte[] resizedImageByteArray = encoderOutputStream.toByteArray();
-		return resizedImageByteArray;
+		if (!ImageIO.write(resized, encodingFormat, encoderOutputStream)) {
+			throw new IOException("No image writer for format " + encodingFormat);
+		}
+		return encoderOutputStream.toByteArray();
 	}
 
 	protected byte[] resizeImage(byte[] originalImageData, int maxImageWidth, String encodingFormat) {

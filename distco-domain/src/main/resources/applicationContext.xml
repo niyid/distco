@@ -1,6 +1,5 @@
 <beans xmlns="http://www.springframework.org/schema/beans" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:context="http://www.springframework.org/schema/context" xmlns:aop="http://www.springframework.org/schema/aop" xmlns:task="http://www.springframework.org/schema/task"
        xmlns:tx="http://www.springframework.org/schema/tx" xmlns:p="http://www.springframework.org/schema/p" xmlns:util="http://www.springframework.org/schema/util" xmlns:jee="http://www.springframework.org/schema/jee"
-       xmlns:oxm="http://www.springframework.org/schema/oxm"
        
        xsi:schemaLocation="http://www.springframework.org/schema/beans
        http://www.springframework.org/schema/beans/spring-beans.xsd
@@ -15,8 +14,7 @@
        http://www.springframework.org/schema/context
        http://www.springframework.org/schema/context/spring-context.xsd
        http://www.springframework.org/schema/jee 
-       http://www.springframework.org/schema/jee/spring-jee.xsd
-       http://www.springframework.org/schema/oxm http://www.springframework.org/schema/oxm/spring-oxm-3.0.xsd">
+       http://www.springframework.org/schema/jee/spring-jee.xsd">
 
 	<task:annotation-driven />
 
@@ -26,7 +24,7 @@
      
     <aop:aspectj-autoproxy proxy-target-class="true" />
 
-	<bean id="application-properties" class="org.springframework.beans.factory.config.PropertyPlaceholderConfigurer">
+	<bean id="application-properties" class="org.springframework.context.support.PropertySourcesPlaceholderConfigurer">
 		<property name="ignoreUnresolvablePlaceholders">
 			<value>true</value>
 		</property>
@@ -57,12 +55,6 @@
 		</property>
 	</bean>
 
-	<bean id="entityScanner" class="com.techducat.spring.EntityScanner">
-		<property name="locationPatterns">
-			<value>${entityScanner.locationPatterns}</value>
-		</property>
-	</bean>	
-
 	<bean id="entityManagerFactory" class="org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean">
 		<property name="dataSource" ref="dataSource" />
 		<property name="jpaVendorAdapter">
@@ -71,11 +63,13 @@
 				<property name="showSql" value="${hibernate.showSql}" />
 			</bean>
 		</property>
-		<property name="persistenceUnitPostProcessors">
+		<property name="packagesToScan">
 			<list>
-				<ref bean="entityScanner" />
+				<value>com.techducat.entity</value>
+				<value>com.techducat.security.model</value>
+				<value>com.techducat.distco.model</value>
 			</list>
-		</property>		
+		</property>
 		<property name="jpaPropertyMap">
 			<map>
 				<entry key="hibernate.hbm2ddl.auto" value="${hibernate.hbm2ddl}" />
@@ -83,11 +77,6 @@
 				<entry key="hibernate.show_sql" value="${hibernate.showSql}" />
 				<entry key="hibernate.dialect" value="${hibernate.dialect}" />
 
-				<!-- Connection pooling -->
-				<entry key="hibernate.c3p0.min_size" value="5" />
-				<entry key="hibernate.c3p0.max_size" value="20" />
-				<entry key="hibernate.c3p0.timeout" value="1800" />
-				<entry key="hibernate.c3p0.max_statements" value="50" />
 				<entry key="hibernate.jdbc.batch_size" value="100" />
 
 				<!-- Auditing -->
@@ -98,18 +87,17 @@
 					<entry key="hibernate.cache.provider_class" value="org.hibernate.cache.EhCacheProvider" /> <entry key="hibernate.cache.use_query_cache" value="true" />
 				-->
 				<!-- Extra debugging -->
-				<entry key="hibernate.generate_statistics value" value="true" />
 				<entry key="hibernate.cache.use_structured_entries" value="true" />
 
-				<!-- Lucene -->
-				<entry key="hibernate.search.default.indexBase" value="${application.dataDir}/lucene" />
-				<entry key="hibernate.search.default.directory_provider" value="org.hibernate.search.store.FSDirectoryProvider" />
+				<!-- Hibernate Search 6 (Lucene backend) -->
+				<entry key="hibernate.search.backend.directory.type" value="local-filesystem" />
+				<entry key="hibernate.search.backend.directory.root" value="${application.dataDir}/lucene" />
 				
 				<!-- JSR 303 Bean Validation -->
-				<entry key="javax.persistence.validation.mode" value="${validation.mode}" />
-				<entry key="javax.persistence.validation.group.pre-persist" value="${validation.group.pre-persist}" />
-				<entry key="javax.persistence.validation.group.pre-update" value="${validation.group.pre-update}" />
-				<entry key="javax.persistence.validation.group.pre-remove" value="${validation.group.pre-remove}" />
+				<entry key="jakarta.persistence.validation.mode" value="${validation.mode}" />
+				<entry key="jakarta.persistence.validation.group.pre-persist" value="${validation.group.pre-persist}" />
+				<entry key="jakarta.persistence.validation.group.pre-update" value="${validation.group.pre-update}" />
+				<entry key="jakarta.persistence.validation.group.pre-remove" value="${validation.group.pre-remove}" />
 			</map>
 		</property>
 	</bean>
@@ -154,10 +142,6 @@
 		<property name="smsSenderPass" value="${smssender.password}" />	    
 	</bean>
 		
-   	<bean id="lobHandler" class="org.springframework.jdbc.support.lob.OracleLobHandler">
-        <property name="nativeJdbcExtractor" ref="nativeJdbcExtractor"/>
-    </bean>
-    <bean id="nativeJdbcExtractor" class="org.springframework.jdbc.support.nativejdbc.CommonsDbcpNativeJdbcExtractor"/>
     <bean id="jdbcTemplate" class="org.springframework.jdbc.core.JdbcTemplate">
         <property name="dataSource" ref="dataSource"/>
     </bean>	

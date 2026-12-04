@@ -13,8 +13,8 @@ import com.techducat.distco.model.CaptureSchedule.CaptureType;
 import com.techducat.distco.model.CaptureScheduleItem.CaptureStatus;
 import com.techducat.distco.service.AgentService;
 import com.techducat.security.model.AppUser;
-import com.vividsolutions.jts.geom.Coordinate;
-import com.vividsolutions.jts.geom.Polygon;
+import org.locationtech.jts.geom.Coordinate;
+import org.locationtech.jts.geom.Polygon;
 
 /**
  * In-memory stand-in for AgentService, built on the REAL model classes. Only the methods the API calls are implemented;
