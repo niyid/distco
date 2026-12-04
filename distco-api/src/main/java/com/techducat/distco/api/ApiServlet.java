@@ -70,6 +70,10 @@ public class ApiServlet extends HttpServlet {
 		} catch (ApiException e) {
 			write(res, e.status, error(e.getMessage()));
 		} catch (Exception e) {
+			if (isUploadTooLarge(e)) {
+				write(res, 413, error("Upload too large. Each file may be at most 10 MB and a request at most 60 MB."));
+				return;
+			}
 			LOG.log(Level.SEVERE, "API error on " + req.getMethod() + " " + req.getPathInfo(), e);
 			write(res, 500, error("Server error: " + (e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName())));
 		} finally {
@@ -77,6 +81,17 @@ public class ApiServlet extends HttpServlet {
 				ctx.cleanup();
 			}
 		}
+	}
+
+	/** Servlet containers report multipart limit violations differently (Tomcat 10 vs 11), so look through the cause chain. */
+	private static boolean isUploadTooLarge(Throwable t) {
+		for (int depth = 0; t != null && depth < 8; depth++, t = t.getCause()) {
+			String n = t.getClass().getName();
+			if (n.contains("SizeLimitExceeded") || n.contains("FileUploadBase$SizeLimit") || n.endsWith("MaxUploadSizeExceededException")) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private static Map<String, Object> error(String msg) {

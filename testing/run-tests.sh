@@ -1,8 +1,8 @@
 #!/bin/bash
 # Builds the API against the real distco-common model + AgentService interface (third-party libs replaced by the
-# minimal stand-ins in ./stubs), deploys it with a fake in-memory AgentService on Tomcat 10.1, and runs the HTTP suite.
+# minimal stand-ins in ./stubs), deploys it with a fake in-memory AgentService on Tomcat 10.1 or 11, and runs the HTTP suite.
 #
-# Needs: JDK 17+, Tomcat 10.1 (CATALINA_HOME, default /usr/share/tomcat10), jackson-databind/core/annotations jars
+# Needs: JDK 17+, Tomcat 10.1 or 11 (CATALINA_HOME, default /usr/share/tomcat10; TC_CONF = its conf dir, default /etc/tomcat10), jackson-databind/core/annotations jars
 #        (Debian/Ubuntu: apt install tomcat10 libjackson2-databind-java), python3 + `pip install requests`.
 set -e
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; T="$ROOT/testing"; W="${WORK:-/tmp/distco-test}"

@@ -41,17 +41,17 @@ returns valid JSON (the old autocomplete string broke on names containing quotes
 ## Build and deploy
 * **Android**: open `android/` in Android Studio (JDK 17) → Sync → Run. Wrapper files are not included; Studio creates them.
 * **Backend**: `mvn package` from the repo root (after merging your old parent pom, see below) → deploy `distco-api/target/distcow.war`
-  to Tomcat 10.1+ (Jakarta EE 10 / Servlet 6). Context path = WAR name → app URL `https://host/distcow`.
+  to Tomcat 10.1+ or 11 (Jakarta EE 10/11, Servlet 6.x). Context path = WAR name → app URL `https://host/distcow`.
   `distco-api` does not import Spring: it finds `AgentService` in the same Spring context the old WARs used
   (`parentContextKey` = `distco.domain.context`, see `web.xml`).
 * Parent pom: the original `com.ibedc:ibedc-app` parent was not in the upload. `pom.xml` here only lists the modules —
   copy your old parent's `dependencyManagement`/properties/plugins into it (rename its coordinates to `com.distco:distco-app`).
 
 ## Testing (what was actually run)
-`testing/run-tests.sh` (needs JDK 17+, Tomcat 10.1, Jackson jars, python3 + `requests`) does:
+`testing/run-tests.sh` (needs JDK 17+, Tomcat 10.1 or 11 via `CATALINA_HOME`/`TC_CONF`, Jackson jars, python3 + `requests`) does:
 1. compiles **your real** `distco-common` model and `AgentService` interface, then `distco-api` with `-Xlint:all` — third-party
    libraries that were not available (`techducat-*`, Hibernate/JPA annotations, JTS) are replaced by minimal stand-ins in `testing/stubs`;
-2. deploys the API on **Tomcat 10.1.61** with a fake in-memory `AgentService` built from the real model classes;
+2. deploys the API on **Tomcat 10.1.61 and Tomcat 11.0.18** (both pass 132/132) with a fake in-memory `AgentService` built from the real model classes;
 3. runs **132 HTTP checks** (auth + role rules, every agent and admin endpoint, validation errors, enum/number parsing,
    photo and Excel uploads reaching the service byte-for-byte, 9 MB accepted / 11 MB rejected, 40 concurrent users, UTF-8, logout);
 4. deploys a second context with the **production `web.xml` verbatim** (Spring entry points replaced by stand-ins) and runs 8 smoke checks,
@@ -65,7 +65,9 @@ static contract check — every field the customer form sends matches what the s
   expect a few type/import fixes on first build.
 * `AgentServiceImpl` and everything under it (Hibernate queries, the database, the real `techducat-*` libraries, Spring wiring) was **never executed**.
   The API was tested against a fake service; real-data behaviour is untested.
-* Tomcat **10.1.61** is the newest Tomcat obtainable in the build environment (Apache download hosts were blocked). It was not tried on Tomcat 11.
+* Tomcat versions tried: **10.1.61** and **11.0.18** (the Ubuntu-packaged build; Apache's hosts were blocked, so 11.0.29 itself was not tried).
+  Tomcat 11 reports an oversize upload with a different exception than 10.1, which made an 11 MB photo return 500; `ApiServlet` now
+  answers 413 with a JSON error on both.
 * Not covered: TLS, load beyond 40 concurrent users, token expiry over HTTP (unit-tested separately), real GPS/camera behaviour.
 
 Known limits: no offline queue (a failed save keeps the form so the agent can retry); street photos are fixed at six; pole/transformer
