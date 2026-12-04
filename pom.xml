@@ -1,0 +1,22 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.distco</groupId>
+    <artifactId>distco-app</artifactId>
+    <version>1.0.0</version>
+    <packaging>pom</packaging>
+    <name>Distco - Power Distribution Company</name>
+
+    <!--
+      Parent / aggregator. The original parent pom (com.ibedc:ibedc-app) was not part of the upload, so this one only
+      lists the modules. MERGE the <dependencyManagement>, <properties> and plugin configuration of your existing parent
+      into this file (that is where distco-domain gets Spring, JPA, techducat-common etc.).
+    -->
+    <modules>
+        <module>distco-common</module>
+        <module>distco-domain</module>
+        <module>distco-api</module>
+    </modules>
+</project>

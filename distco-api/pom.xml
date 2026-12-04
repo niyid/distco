@@ -1,0 +1,70 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.distco</groupId>
+        <artifactId>distco-app</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <!-- JSON-only API for the Android app. Replaces the three old web WARs (no JSP/HTML). -->
+    <artifactId>distco-api</artifactId>
+    <packaging>war</packaging>
+
+    <properties>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>jakarta.servlet</groupId>
+            <artifactId>jakarta.servlet-api</artifactId>
+            <version>6.0.0</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>2.17.2</version>
+        </dependency>
+        <dependency>
+            <groupId>com.distco</groupId>
+            <artifactId>distco-domain</artifactId>
+            <version>1.0.0</version>
+        </dependency>
+        <dependency>
+            <groupId>com.distco</groupId>
+            <artifactId>distco-common</artifactId>
+            <version>1.0.0</version>
+        </dependency>
+        <!-- Only the web.xml wiring needs these (ContextLoaderListener, OpenEntityManagerInViewFilter). The Java code
+             does not import Spring. Drop them if distco-domain already brings spring-web / spring-orm 6.x. -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-web</artifactId>
+            <version>6.1.12</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-orm</artifactId>
+            <version>6.1.12</version>
+        </dependency>
+        <!-- techducat-common / techducat-spring-util (AppUser, DaoService, ...) were not in the uploaded sources:
+             keep whatever the old WARs used. -->
+    </dependencies>
+
+    <build>
+        <finalName>distcow</finalName>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-war-plugin</artifactId>
+                <version>3.4.0</version>
+            </plugin>
+        </plugins>
+    </build>
+</project>
