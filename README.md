@@ -50,10 +50,11 @@ returns valid JSON (the old autocomplete string broke on names containing quotes
 * **Backend** (JDK 17+, Maven 3.9+, internet access to Maven Central):
   1. `tools/prepare-techducat-common.sh /path/to/techducat-util` — migrates `javax.persistence` → `jakarta.persistence` in
      techducat-common (33 files) and installs `com.techducat:techducat-common:1.0-SNAPSHOT` into `~/.m2`.
-  2. `mvn package` in this repo → `distco-api/target/distcow.war` → deploy to Tomcat 10.1+ or 11 (Jakarta EE 10/11, Servlet 6.x).
+  2. `tools/redeploy.sh` builds, redeploys to `~/tomcat11`, waits for `GET /distcow/api/v1/ping` and shows the first errors from the log
+     (`--no-build` to redeploy the existing WAR). Or by hand: `mvn package` in this repo → `distco-api/target/distcow.war` → deploy to Tomcat 10.1+ or 11 (Jakarta EE 10/11, Servlet 6.x).
      Context path = WAR name → app URL `https://host/distcow`.
-  `distco-api` does not import Spring: it finds `AgentService` in the same Spring context the old WARs used
-  (`parentContextKey` = `distco.domain.context`, see `web.xml`).
+  `distco-api` does not import Spring: `web.xml` loads the domain context (`classpath:applicationContext.xml`, inside `distco-domain.jar`) as the
+  root Spring context and the API looks `AgentService` up in it.
 * **Stack** (same as your techducat-common pom): Spring 6.1, Spring Security 6.1, Hibernate 6.2 + Hibernate Spatial, Hibernate Search 6.2
   (Lucene), Jakarta Persistence 3.1, MySQL Connector/J 8. The original ibedc-app was an Eclipse workspace project with no Maven build
   (libraries came from a `GLASSFISH_APP_LIB` user library: Spring 3.0.3, Hibernate 4.1.2). The poms here are new.
@@ -67,15 +68,15 @@ returns valid JSON (the old autocomplete string broke on names containing quotes
   `/home/odada/workspace/.../bin/` folders, which cannot work inside a WAR) → `packagesToScan`; Hibernate Search 4 keys → Search 6 keys;
   `javax.persistence.validation.*` → `jakarta.*`; unused c3p0 settings removed (a plain `DataSource` is supplied, so they never applied);
   the unused `oxm` namespace removed.
-* `beanRefContext.xml`: removed the `Log4jConfigurer` bean (class removed in Spring 5).
+* `beanRefContext.xml` deleted: it only existed for the old parent-context lookup, and its `Log4jConfigurer` bean uses a class removed in Spring 5.
 * `META-INF/persistence.xml` removed (an empty unit; nothing looks it up).
 * `application.properties`: MySQL driver `com.mysql.cj.jdbc.Driver`; `&amp;` → `&` in the JDBC URL; dialect `org.hibernate.dialect.MySQLDialect`;
   `jakarta.validation.groups.Default`; `entityScanner.locationPatterns` removed.
   **If you keep your own local copy of this file (real credentials), apply these 6 changes there by hand.**
 * Tests moved to `src/test`; `AgentServiceTest` needs a live database, so Surefire skips it.
-* `distco-api` has an (intentionally empty) `WEB-INF/applicationContext.xml`: Spring's `ContextLoaderListener` always loads a web-level context from that
-  default path, and the first real deployment failed without it. The domain context is attached as its parent (see `web.xml`). The test harness now
-  checks for this.
+* `distco-api/web.xml` now sets `contextConfigLocation=classpath:applicationContext.xml`, so the domain context is the root context. The first real
+  deployments showed that Spring 6 ignores the old `parentContextKey` / `locatorFactorySelector` parameters (the web layer then had no
+  `EntityManagerFactory`) and that a web context needs a config file. The test harness now checks both.
 * `distco-common/pom.xml` no longer runs the Jakarta Transformer (it was not a declared dependency, so the build would have failed).
 
 ## Testing (what was actually run)

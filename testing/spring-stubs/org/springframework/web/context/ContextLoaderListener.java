@@ -1,21 +1,18 @@
 package org.springframework.web.context;
 import jakarta.servlet.*;
 /**
- * TEST STAND-IN: proves web.xml's listener entry resolves and starts; checks the parentContextKey params are present.
- * Like the real class, it needs a web-level context file: contextConfigLocation if set, else /WEB-INF/applicationContext.xml
- * (this is the check that would have caught the missing file on the first real deployment).
+ * TEST STAND-IN: proves web.xml's listener entry resolves and starts, and checks the context settings the way the real class
+ * would use them: the root context must come from contextConfigLocation (classpath:applicationContext.xml, found in distco-domain.jar),
+ * and the obsolete parent-context params must not be relied on.
  */
 public class ContextLoaderListener implements ServletContextListener {
   public void contextInitialized(ServletContextEvent e) {
     ServletContext c = e.getServletContext();
-    if (!"distco.domain.context".equals(c.getInitParameter("parentContextKey")) || c.getInitParameter("locatorFactorySelector") == null)
-      throw new IllegalStateException("web.xml context-params missing");
     String loc = c.getInitParameter("contextConfigLocation");
-    if (loc == null) loc = "/WEB-INF/applicationContext.xml";
-    try {
-      if (!loc.startsWith("classpath") && c.getResource(loc) == null)
-        throw new IllegalStateException("Could not open ServletContext resource [" + loc + "]");
-    } catch (java.net.MalformedURLException ex) { throw new IllegalStateException(ex); }
+    if (!"classpath:applicationContext.xml".equals(loc))
+      throw new IllegalStateException("web.xml: contextConfigLocation must be classpath:applicationContext.xml, was " + loc);
+    if (c.getInitParameter("parentContextKey") != null || c.getInitParameter("locatorFactorySelector") != null)
+      throw new IllegalStateException("web.xml still uses the parent-context params that Spring 6 ignores");
     c.setAttribute("test.contextLoaderStarted", Boolean.TRUE);
   }
 }

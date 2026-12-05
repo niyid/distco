@@ -37,6 +37,7 @@ XML
 P=$B/webapps/distcow-prod; mkdir -p $P/WEB-INF/classes $P/WEB-INF/lib
 cp -r $W/out/api/* $W/out/test/* $W/out/common/* $W/out/domain/* $W/out/stubs/* $W/out/spring/* $P/WEB-INF/classes/
 cp ${JACKSON//:/ } $P/WEB-INF/lib/; cp $ROOT/distco-api/src/main/webapp/WEB-INF/*.xml $P/WEB-INF/
+test -f $ROOT/distco-domain/src/main/resources/applicationContext.xml || { echo "FAIL: distco-domain has no applicationContext.xml (web.xml loads classpath:applicationContext.xml)"; exit 1; }
 sed -i "s/port=\"8080\"/port=\"$PORT\"/" $B/conf/server.xml
 export CATALINA_HOME="$TC_HOME" CATALINA_BASE="$B" JAVA_OPTS="-Djava.awt.headless=true"
 pkill -f "catalina[.]base=$B" 2>/dev/null || true

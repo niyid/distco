@@ -5,14 +5,11 @@
          version="6.0">
   <display-name>Distco API</display-name>
 
-  <!-- Re-use the existing domain context (agentService, JPA) exactly as the old web apps did. -->
+  <!-- The domain context (agentService, JPA, Hibernate) lives in distco-domain.jar; it is loaded as THE root context.
+       (Spring 6 no longer honours the old parentContextKey / locatorFactorySelector parent-context mechanism.) -->
   <context-param>
-    <param-name>parentContextKey</param-name>
-    <param-value>distco.domain.context</param-value>
-  </context-param>
-  <context-param>
-    <param-name>locatorFactorySelector</param-name>
-    <param-value>classpath*:beanRefContext.xml</param-value>
+    <param-name>contextConfigLocation</param-name>
+    <param-value>classpath:applicationContext.xml</param-value>
   </context-param>
   <listener>
     <listener-class>org.springframework.web.context.ContextLoaderListener</listener-class>
