@@ -73,6 +73,9 @@ returns valid JSON (the old autocomplete string broke on names containing quotes
   `jakarta.validation.groups.Default`; `entityScanner.locationPatterns` removed.
   **If you keep your own local copy of this file (real credentials), apply these 6 changes there by hand.**
 * Tests moved to `src/test`; `AgentServiceTest` needs a live database, so Surefire skips it.
+* `distco-api` has an (intentionally empty) `WEB-INF/applicationContext.xml`: Spring's `ContextLoaderListener` always loads a web-level context from that
+  default path, and the first real deployment failed without it. The domain context is attached as its parent (see `web.xml`). The test harness now
+  checks for this.
 * `distco-common/pom.xml` no longer runs the Jakarta Transformer (it was not a declared dependency, so the build would have failed).
 
 ## Testing (what was actually run)
