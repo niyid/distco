@@ -138,6 +138,13 @@ public class AgentServiceImpl extends DaoServiceImpl implements AgentService {
 	public static final int PASSWORD_LENGTH = 10;
 
 	private String smsSenderUrl;
+	/** Application id stamped on imported user roles; set from application.securityId in applicationContext.xml. */
+	private String application;
+
+	public void setApplication(String application) {
+		this.application = application;
+	}
+
 	/** Folder for generated Excel exports; set from application.dataDir in applicationContext.xml. Falls back to the JVM temp dir. */
 	private String exportDir = System.getProperty("java.io.tmpdir");
 
@@ -2624,7 +2631,7 @@ public class AgentServiceImpl extends DaoServiceImpl implements AgentService {
 						agent.setUserName(cell.getContents());
 						break;
 					case 3:
-						role.setApplication("ibedc");
+						role.setApplication(application);
 						if ("1".equalsIgnoreCase(cell.getContents())) {
 							role.setRole("ROLE_AGENT");
 						} else if ("2".equalsIgnoreCase(cell.getContents())) {

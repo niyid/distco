@@ -137,6 +137,7 @@
 	<bean id="daoService" class="com.techducat.service.DaoServiceImpl" />
 	
 	<bean id="agentService" class="com.techducat.distco.service.AgentServiceImpl" parent="daoService">
+		<property name="application" value="${application.securityId}" />
 	    <property name="exportDir" value="${application.dataDir}/export" />
 	    <property name="smsSenderUrl" value="${smssender.url}" />
 	    <property name="smsSenderUser" value="${smssender.username}" />
