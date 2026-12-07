@@ -6,3 +6,8 @@ build/
 local.properties
 *.log
 __pycache__/
+*.class
+*.war
+.classpath
+.project
+.settings/
