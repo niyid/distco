@@ -90,8 +90,6 @@
 				<entry key="hibernate.cache.use_structured_entries" value="true" />
 
 				<!-- Hibernate Search 6 (Lucene backend) -->
-				<entry key="hibernate.search.backend.directory.type" value="local-filesystem" />
-				<entry key="hibernate.search.backend.directory.root" value="${application.dataDir}/lucene" />
 				
 				<!-- JSR 303 Bean Validation -->
 				<entry key="jakarta.persistence.validation.mode" value="${validation.mode}" />
