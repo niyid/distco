@@ -2937,8 +2937,9 @@ public class AgentServiceImpl extends DaoServiceImpl implements AgentService {
 
 		try {
 			userId = (Long) q.getSingleResult();
+		} catch (jakarta.persistence.NoResultException e) {
+			// wrong username or password is expected: return null so AuthApi answers 401
 		} catch (Exception e) {
-			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
 
