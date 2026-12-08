@@ -49,7 +49,19 @@
             <version>${mysql.version}</version>
             <scope>runtime</scope>
         </dependency>
-    </dependencies>
+		<!-- route Log4j API calls (log4j-api is already in the WAR) into Logback; version matches log4j-api -->
+		<dependency>
+			<groupId>org.apache.logging.log4j</groupId>
+			<artifactId>log4j-to-slf4j</artifactId>
+			<version>2.21.1</version>
+		</dependency>
+		<!-- pin SLF4J 2.x: logback 1.4.x cannot bind to a transitive slf4j-api 1.7.x -->
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-api</artifactId>
+			<version>2.0.11</version>
+		</dependency>
+	</dependencies>
 
     <build>
         <finalName>distcow</finalName>
